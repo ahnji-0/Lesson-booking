@@ -132,15 +132,59 @@
   .nav-btn:hover:not(:disabled){border-color:var(--gold);background:var(--gold-wash);color:var(--ink);}
   .nav-btn:disabled{opacity:.32;cursor:default;}
 
-  /* ---------- demo note ---------- */
-  .demo-note{
+  /* ---------- guide note ---------- */
+  .guide-note{
     display:flex;align-items:flex-start;gap:8px;
     margin:3px auto 14px;padding:8px 12px;
-    background:var(--gold-wash);border:1px solid var(--gold-soft);border-radius:10px;
-    font-size:11.5px;line-height:1.5;color:#7A6228;
+    background:#F4F1EA;border:1px solid var(--line);border-radius:10px;
+    font-size:11.5px;line-height:1.55;color:var(--ink-3);
   }
-  .demo-note svg{width:14px;height:14px;flex:none;margin-top:2px;}
-  .demo-note b{font-weight:700;}
+  .guide-note svg{width:14px;height:14px;flex:none;margin-top:2px;opacity:.65;}
+  .guide-note b{font-weight:700;color:var(--ink-2);}
+
+  /* ---------- booking success / copy ---------- */
+  .success-msg{
+    margin:12px 0 14px;padding:10px 12px;text-align:left;
+    background:#F7F4ED;border:1px solid var(--line);border-radius:10px;
+    font-size:12px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;word-break:keep-all;
+  }
+  .btn-copy{
+    width:100%;border:0;border-radius:12px;background:var(--gold);color:#fff;
+    font-size:14px;font-weight:700;line-height:1.35;padding:13px 12px;
+    display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+    box-shadow:0 8px 20px rgba(197,155,67,.26);transition:background .15s,transform .1s;
+  }
+  .btn-copy:hover{background:var(--gold-deep);}
+  .btn-copy:active{transform:translateY(1px);}
+  .btn-copy svg{width:19px;height:19px;flex:none;}
+  .copy-hint{margin:7px 0 0;font-size:10.5px;color:#A9A395;text-align:center;line-height:1.5;}
+  .copy-box{
+    width:100%;min-height:104px;border:1px solid var(--line-2);border-radius:10px;
+    padding:9px 10px;font-family:inherit;font-size:12px;line-height:1.6;background:#fff;resize:none;
+  }
+  .success-actions{margin-top:10px;}
+
+  /* ---------- admin sync / key ---------- */
+  .admin-sync{display:flex;align-items:center;gap:6px;margin-bottom:9px;font-size:10.5px;color:var(--ink-3);line-height:1.4;}
+  .admin-sync .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none;}
+  .admin-sync .dot.off{background:#D8D2C4;}
+  .admin-key{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px;}
+  .admin-key label{font-size:10.5px;color:var(--ink-3);}
+  .admin-key input{
+    flex:1;min-width:92px;border:1px solid var(--line-2);background:#fff;border-radius:8px;
+    padding:7px 9px;font-size:12.5px;outline:none;
+  }
+  .admin-key input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,155,67,.14);}
+  .admin-key button{
+    border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:7px 10px;
+    font-size:11.5px;color:var(--ink-2);
+  }
+  .admin-key button:hover{border-color:var(--gold);background:var(--gold-wash);}
+  .admin-key .warn{flex-basis:100%;font-size:10px;color:#A9A395;line-height:1.4;}
+  .tag-soft{
+    font-size:9px;font-weight:600;color:var(--gold-deep);background:var(--gold-wash);
+    border:1px solid var(--gold-soft);border-radius:4px;padding:0 3px;flex:none;
+  }
 
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start;padding-bottom:10px;position:relative;z-index:2;}
@@ -486,7 +530,7 @@
     .month-sub{font-size:10.5px;}
     .nav-btn{padding:7px 10px;}
     .nav-btn span{display:none;}
-    .demo-note{font-size:10.5px;padding:7px 10px;margin-bottom:10px;border-radius:8px;}
+    .guide-note{font-size:10.5px;padding:7px 10px;margin-bottom:10px;border-radius:8px;}
     .cal-card{padding:9px 9px 8px;border-radius:14px;}
     .cal-head{margin-bottom:5px;}
     .legend{font-size:9.5px;gap:3px 9px;}
@@ -527,7 +571,7 @@
     </div>
 
     <div class="top-actions">
-      <label class="mode-switch">
+      <label class="mode-switch" id="adminSwitch" hidden>
         <input type="checkbox" id="adminToggle">
         <span class="switch-ui" aria-hidden="true"><span></span></span>
         <span class="switch-label">선생님 관리 모드</span>
@@ -556,9 +600,9 @@
   </button>
 </div>
 
-<p class="app demo-note" role="note">
+<p class="app guide-note" id="guideNote" role="note">
   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.2"/><path d="M8 7.2v3.6M8 5.2v.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-  <span><b>예약 접수 체험 중 · 실시간 연동 준비</b> — 지금 신청한 예약은 이 브라우저에 저장됩니다. 확정 여부는 선생님께 직접 확인해 주세요.</span>
+  <span><b>예약 방법</b> — 원하시는 날짜와 시간을 선택해 주세요 · 신청 후 선생님께 카톡으로 알려 주세요.</span>
 </p>
 
 <main class="app layout" id="calendar">
@@ -591,7 +635,7 @@
 
 <footer class="app foot">
   <span>안지영 시창청음 스튜디오 · 서울 강남구 개포로 22길 9</span>
-  <span>월–금 · 50분 1:1 · 예약 접수 체험 중</span>
+  <span>월–금 · 50분 1:1 · 온라인 예약</span>
 </footer>
 
 <div class="modal" id="myModal" hidden>
@@ -609,10 +653,27 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* =========================================================================
+   시창청음 레슨 예약 — 실전 배포판 v2 (2026-12-02)
+   -------------------------------------------------------------------------
+   [구글 시트 실시간 연동 — 선택 사항]
+   아래 GAS_WEBAPP_URL 에 Apps Script 웹 앱 주소(.../exec)를 넣으면
+     · 학생이 예약하면 구글 시트에 저장되고
+     · 다른 학생 화면에도 마감된 시간이 자동 반영됩니다.
+   비워 두면 이 브라우저(localStorage)에만 저장되고,
+   예약 완료 화면에 '예약 내용 복사 → 선생님께 카톡 보내기' 버튼이 크게 나옵니다.
+   ========================================================================= */
+var GAS_WEBAPP_URL = '';
+
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'ajy-sight-singing-studio-v1';
+  var STORAGE_KEY = 'ajy-sight-singing-studio-v2';
+  var MINE_KEY = 'ajy-sight-singing-studio-mine-v2';
+  var KEY_STORE = 'ajy-lesson-admin-key';
+  var POLL_MS = 45000;
+  var BOOK_URL = typeof GAS_WEBAPP_URL === 'string' ? GAS_WEBAPP_URL.replace(/^\s+|\s+$/g, '') : '';
+
   var OPEN_HOURS = {
     1: [14, 15, 16, 17, 18, 19, 20],
     2: [14, 15, 16, 17, 18, 19, 20],
@@ -622,22 +683,30 @@
   };
   var EXTRA_HOURS = [14, 15, 16, 17, 18, 19, 20];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
-  var DEMO_NAMES = ['김하늘', '윤도윤', '박서연'];
+  var ICON_COPY = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="7.2" width="9.3" height="10.3" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M12.8 4.9A1.9 1.9 0 0 0 11 3.1H5.4A1.9 1.9 0 0 0 3.5 5v7.6c0 .9.6 1.6 1.4 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
   var state = { bookings: [], blocked: {}, closed: {}, opened: {} };
+  var mine = [];
   var viewY = 0;
   var viewM = 0;
   var selectedIso = null;
   var selectedTime = null;
   var admin = false;
-  var lastBookingId = null;
+  var adminRequested = false;
+  var lastBooking = null;
   var draft = { name: '' };
   var sheetOpen = false;
   var lastFocus = null;
   var toastTimer = null;
   var storageOK = true;
   var memoryRaw = null;
+  var memoryMine = null;
+  var pollTimer = null;
+  var submitting = false;
 
+  var remote = { on: !!BOOK_URL, ok: false, auth: false, key: '', busy: false };
+
+  /* ---------------- basic helpers ---------------- */
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -690,15 +759,34 @@
     var n = new Date();
     return isoOf(n) + ' ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes());
   }
+  function isAdminRequested() {
+    var q = '';
+    try { q = String(window.location.search || ''); } catch (e) { q = ''; }
+    if (q.charAt(0) === '?') q = q.slice(1);
+    if (!q) return false;
+    var parts = q.split('&');
+    for (var i = 0; i < parts.length; i += 1) {
+      var kv = parts[i].split('=');
+      if (kv[0] === 'admin' && (kv[1] === '1' || kv[1] === 'true')) return true;
+    }
+    return false;
+  }
 
   /* ---------------- storage ---------------- */
-  function loadRaw() {
-    try { return window.localStorage.getItem(STORAGE_KEY); }
-    catch (e) { storageOK = false; return memoryRaw; }
+  function lsGet(k) {
+    try { return window.localStorage.getItem(k); }
+    catch (e) {
+      storageOK = false;
+      return k === MINE_KEY ? memoryMine : memoryRaw;
+    }
   }
-  function saveRaw(v) {
-    try { window.localStorage.setItem(STORAGE_KEY, v); }
-    catch (e) { storageOK = false; memoryRaw = v; }
+  function lsSet(k, v) {
+    try { window.localStorage.setItem(k, v); return true; }
+    catch (e) {
+      storageOK = false;
+      if (k === MINE_KEY) memoryMine = v; else memoryRaw = v;
+      return false;
+    }
   }
   function normalize(raw) {
     if (!raw) return null;
@@ -708,17 +796,13 @@
     var out = { bookings: [], blocked: {}, closed: {}, opened: {} };
     if (Object.prototype.toString.call(parsed.bookings) === '[object Array]') {
       parsed.bookings.forEach(function (b) {
-        if (!b || typeof b.date !== 'string' || typeof b.time !== 'string' || typeof b.name !== 'string') return;
+        if (!b || typeof b.date !== 'string' || typeof b.time !== 'string') return;
         if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(b.date)) return;
         if (!/^[0-9]{2}:[0-9]{2}$/.test(b.time)) return;
         out.bookings.push({
-          id: String(b.id || ('SC' + b.date.replace(/-/g, '') + b.time.replace(':', ''))),
           date: b.date,
           time: b.time,
-          name: String(b.name).slice(0, 20),
-          mine: !!b.mine,
-          demo: !!b.demo,
-          createdAt: Number(b.createdAt) || 0
+          name: typeof b.name === 'string' ? b.name.slice(0, 20) : ''
         });
       });
     }
@@ -740,50 +824,43 @@
     }
     return out;
   }
-  function persist() { saveRaw(JSON.stringify(state)); }
-
-  function seedDemo() {
-    var out = { bookings: [], blocked: {}, closed: {}, opened: {} };
-    var d = new Date(viewY, viewM, 1);
-    var count = 0;
-    var guard = 0;
-    while (d.getMonth() === viewM && count < 3 && guard < 45) {
-      guard += 1;
-      var iso = isoOf(d);
-      var slots = slotsOfIso(iso);
-      if (slots.length && iso > todayIso()) {
-        var t = slots[Math.min(slots.length - 1, 2)];
-        out.bookings.push({
-          id: 'SCDEMO-' + (count + 1),
-          date: iso,
-          time: t,
-          name: DEMO_NAMES[count],
-          mine: false,
-          demo: true,
-          createdAt: 0
-        });
-        count += 1;
-        d = addDays(d, 2);
-      } else {
-        d = addDays(d, 1);
-      }
-    }
+  function normalizeMine(raw) {
+    if (!raw) return [];
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return []; }
+    if (Object.prototype.toString.call(parsed) !== '[object Array]') return [];
+    var out = [];
+    parsed.forEach(function (m) {
+      if (!m || typeof m.date !== 'string' || typeof m.time !== 'string') return;
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(m.date)) return;
+      if (!/^[0-9]{2}:[0-9]{2}$/.test(m.time)) return;
+      out.push({
+        date: m.date,
+        time: m.time,
+        name: typeof m.name === 'string' ? m.name.slice(0, 20) : '',
+        at: Number(m.at) || 0
+      });
+    });
     return out;
+  }
+  function persist() {
+    lsSet(STORAGE_KEY, JSON.stringify(state));
+    lsSet(MINE_KEY, JSON.stringify(mine));
   }
 
   /* ---------------- state queries ---------------- */
-  function findBooking(id) {
-    for (var i = 0; i < state.bookings.length; i += 1) {
-      if (state.bookings[i].id === id) return state.bookings[i];
-    }
-    return null;
-  }
   function bookingsOn(iso) {
     return state.bookings.filter(function (b) { return b.date === iso; })
       .sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
   }
   function isBooked(iso, t) {
     return state.bookings.some(function (b) { return b.date === iso && b.time === t; });
+  }
+  function bookingAt(iso, t) {
+    for (var i = 0; i < state.bookings.length; i += 1) {
+      if (state.bookings[i].date === iso && state.bookings[i].time === t) return state.bookings[i];
+    }
+    return null;
   }
   function isBlockedSlot(iso, t) { return !!state.blocked[slotKey(iso, t)]; }
   function isClosedDay(iso) { return !!state.closed[iso]; }
@@ -793,9 +870,6 @@
     var p = t.split(':');
     d.setHours(Number(p[0]), Number(p[1]), 0, 0);
     return d.getTime() < Date.now();
-  }
-  function demoCount() {
-    return state.bookings.filter(function (b) { return b.demo; }).length;
   }
 
   function dayInfo(iso) {
@@ -852,6 +926,101 @@
     return isoOf(first);
   }
 
+  /* ---------------- remote (Google Apps Script) ---------------- */
+  function remoteReady() { return remote.on && !!window.fetch; }
+
+  function apiGet() {
+    var url = BOOK_URL + (BOOK_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() +
+      (remote.key ? '&key=' + encodeURIComponent(remote.key) : '');
+    return window.fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' })
+      .then(function (r) { return r.json(); });
+  }
+  function apiPost(payload) {
+    return window.fetch(BOOK_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+  function toMap(list) {
+    var out = {};
+    if (Object.prototype.toString.call(list) !== '[object Array]') return out;
+    list.forEach(function (v) {
+      if (typeof v === 'string' && v) out[v] = true;
+    });
+    return out;
+  }
+  function refreshFromServer(silent) {
+    if (!remoteReady()) return Promise.resolve();
+    if (remote.busy) return Promise.resolve();
+    remote.busy = true;
+    return apiGet().then(function (d) {
+      if (!d || d.ok !== true) throw new Error('BAD');
+      remote.ok = true;
+      remote.auth = d.admin === true;
+      var list = [];
+      (d.bookings || []).forEach(function (b) {
+        if (!b || typeof b.date !== 'string' || typeof b.time !== 'string') return;
+        if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(b.date) || !/^[0-9]{2}:[0-9]{2}$/.test(b.time)) return;
+        list.push({ date: b.date, time: b.time, name: typeof b.name === 'string' ? b.name.slice(0, 20) : '' });
+      });
+      state.bookings = list;
+      state.blocked = toMap(d.blocked);
+      state.closed = toMap(d.closed);
+      state.opened = toMap(d.opened);
+      persist();
+      softRender();
+      return true;
+    }).catch(function () {
+      remote.ok = false;
+      if (!silent) toast('실시간 연결이 잠시 끊겼습니다. 잠시 후 다시 시도해 주세요.');
+      return false;
+    }).then(function (v) {
+      remote.busy = false;
+      return v;
+    });
+  }
+  function startPolling() {
+    if (!remoteReady()) return;
+    if (pollTimer) window.clearInterval(pollTimer);
+    pollTimer = window.setInterval(function () {
+      if (document.hidden) return;
+      refreshFromServer(true);
+    }, POLL_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refreshFromServer(true);
+    });
+    window.addEventListener('focus', function () { refreshFromServer(true); });
+  }
+  function errText(e) {
+    var m = e && e.message ? String(e.message) : '';
+    if (m === 'KEY') return '관리 비밀번호가 필요합니다. 위 입력란에 넣어 주세요.';
+    if (m === 'NAME') return '신청한 이름과 달라 취소할 수 없습니다. 선생님께 알려 주세요.';
+    if (m === 'TAKEN') return '방금 마감된 시간입니다.';
+    if (m === 'NOTFOUND') return '이미 취소되었거나 없는 예약입니다.';
+    if (m === 'INVALID') return '예약 정보가 올바르지 않습니다.';
+    return '실시간 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  function adminSave(action, params, okMsg) {
+    if (!remoteReady()) return Promise.resolve(false);
+    var payload = { action: action, key: remote.key };
+    for (var k in params) {
+      if (Object.prototype.hasOwnProperty.call(params, k)) payload[k] = params[k];
+    }
+    return apiPost(payload).then(function (d) {
+      if (!d || d.ok !== true) throw new Error((d && d.error) || 'FAIL');
+      return refreshFromServer(true).then(function () {
+        if (okMsg) toast(okMsg);
+        return true;
+      });
+    }).catch(function (e) {
+      toast(errText(e));
+      refreshFromServer(true);
+      return false;
+    });
+  }
+
   /* ---------------- rendering: month ---------------- */
   function renderMonth() {
     var first = new Date(viewY, viewM, 1);
@@ -893,7 +1062,7 @@
         if (bs.length) {
           var lim = Math.min(bs.length, 2);
           var parts = [];
-          for (var j = 0; j < lim; j += 1) parts.push(bs[j].time + ' ' + bs[j].name);
+          for (var j = 0; j < lim; j += 1) parts.push(bs[j].time + (bs[j].name ? ' ' + bs[j].name : ''));
           if (bs.length > lim) parts.push('+' + (bs.length - lim) + '건');
           adminLines = '<span class="d-admin">' + parts.map(esc).join('<br>') + '</span>';
         }
@@ -922,27 +1091,41 @@
     return '50분 수업 · ' + info.free + '자리 남음';
   }
 
+  function kakaoText(b) {
+    return '[시창청음 레슨 예약]\n' + fmtDateLong(b.date) + ' ' + b.time + ' · 50분\n학생: ' + b.name;
+  }
+
   function formBody(iso, t) {
+    var hint = (remoteReady() && remote.ok)
+      ? '신청하면 선생님께 바로 전달됩니다 · 확정은 선생님 확인 후'
+      : '신청 후 선생님께 카톡으로 알려 주세요';
     return '<form class="book-form" id="bookForm" novalidate>' +
       '<div class="picked"><span class="picked-time">' + esc(t) + '</span>' +
       '<span class="picked-date">' + esc(fmtDateLong(iso)) + ' · 50분</span></div>' +
       '<div class="field"><label for="inName">학생 이름</label>' +
-      '<input id="inName" name="name" type="text" maxlength="20" autocomplete="name" placeholder="예: 김하늘" value="' + esc(draft.name) + '"></div>' +
+      '<input id="inName" name="name" type="text" maxlength="20" autocomplete="name" placeholder="이름을 입력해 주세요" value="' + esc(draft.name) + '"></div>' +
       '<p class="form-err" id="formErr" role="alert" hidden></p>' +
-      '<button class="btn-primary" type="submit">예약하기</button>' +
-      '<p class="form-hint">이름만 적으면 바로 접수됩니다 · 선생님 확인 후 확정</p>' +
+      '<button class="btn-primary" type="submit"' + (submitting ? ' disabled' : '') + '>' + (submitting ? '보내는 중…' : '예약하기') + '</button>' +
+      '<p class="form-hint">' + esc(hint) + '</p>' +
       '</form>';
   }
 
   function successBody(b) {
+    var needCopy = !remoteReady() || b.fallback;
     return '<div class="success">' +
       '<div class="success-mark" aria-hidden="true">✓</div>' +
       '<h3>예약이 접수되었습니다</h3>' +
       '<p class="success-when">' + esc(fmtDateLong(b.date)) + ' ' + esc(b.time) + '</p>' +
       '<div class="success-who"><b>' + esc(b.name) + '</b></div>' +
-      '<p class="success-note">선생님 확인 후 확정됩니다. 변경이나 취소가 필요하면 선생님께 알려 주세요.</p>' +
+      '<div class="success-msg">' + esc(kakaoText(b)) + '</div>' +
+      (needCopy
+        ? '<button type="button" class="btn-copy" data-act="copy">' + ICON_COPY +
+          '<span>예약 내용 복사해서<br>선생님께 카톡 보내기</span></button>' +
+          '<p class="copy-hint">복사한 뒤 카카오톡에서 선생님과의 채팅방에 붙여넣어 주세요.</p>'
+        : '<p class="success-note">선생님께 예약이 전달되었습니다. 확정되면 선생님께서 알려 주십니다.</p>' +
+          '<button type="button" class="btn-ghost" data-act="copy">' + '카톡으로 한 번 더 알리기</button>') +
       '<div class="success-actions">' +
-      '<button type="button" class="btn-primary" data-act="my">내 예약 확인</button>' +
+      '<button type="button" class="btn-ghost" data-act="my">내 예약 확인</button>' +
       '<button type="button" class="btn-ghost" data-act="again">다른 시간 예약</button>' +
       '</div></div>';
   }
@@ -976,10 +1159,7 @@
     if (info.kind === 'past') {
       return noticeBody('지난 날짜입니다', '지난 날은 예약할 수 없습니다.<br>오늘 이후 날짜에서 골라 주세요.', '');
     }
-    if (lastBookingId) {
-      var b = findBooking(lastBookingId);
-      if (b) return successBody(b);
-    }
+    if (lastBooking && lastBooking.date === iso) return successBody(lastBooking);
 
     var slots = slotsOfIso(iso);
     var html = '<div class="slots-label"><span>시간 선택</span><span>' +
@@ -1010,9 +1190,30 @@
     return html;
   }
 
+  function adminKeyRow() {
+    return '<div class="admin-key">' +
+      '<label for="adminKeyInput">관리 비밀번호</label>' +
+      '<input id="adminKeyInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="예: 3729">' +
+      '<button type="button" data-act="saveKey">연결</button>' +
+      '<span class="warn">구글 시트 스크립트의 ADMIN_KEY 값과 같아야 합니다.</span>' +
+      '</div>';
+  }
+
+  function syncLine() {
+    if (!remoteReady()) {
+      return '<div class="admin-sync"><span class="dot off"></span>이 브라우저에만 저장됩니다 · 구글 시트 연동 전</div>';
+    }
+    if (remote.auth) {
+      return '<div class="admin-sync"><span class="dot"></span>구글 시트와 실시간 연동 중 · 학생 화면에도 바로 반영됩니다</div>';
+    }
+    return '<div class="admin-sync"><span class="dot off"></span>구글 시트 연동됨 · 이름 확인과 설정 저장에는 비밀번호가 필요합니다</div>';
+  }
+
   function adminBody(iso, info) {
     var html = '<div class="admin-banner"><span class="admin-chip">관리 모드</span>' +
-      '<span>변경 사항은 이 브라우저에 저장됩니다.</span></div>';
+      '<span>변경 사항은 학생 화면에 바로 반영됩니다.</span></div>';
+    html += syncLine();
+    if (remoteReady() && !remote.auth) html += adminKeyRow();
 
     if (!info.operating) {
       html += '<div class="admin-actions"><button type="button" class="btn-outline" data-act="openExtra">이 날 특별 운영으로 열기</button></div>';
@@ -1039,15 +1240,10 @@
     html += '<ul class="arows">';
     slotsOfIso(iso).forEach(function (t) {
       if (isBooked(iso, t)) {
-        var b = null;
-        var all = bookingsOn(iso);
-        for (var i = 0; i < all.length; i += 1) {
-          if (all[i].time === t) { b = all[i]; break; }
-        }
-        if (!b) return;
+        var b = bookingAt(iso, t) || { name: '' };
         html += '<li class="arow"><span class="t">' + t + '</span>' +
-          '<span class="who"><b>' + esc(b.name) + (b.demo ? ' <span class="tag-demo">예시</span>' : '') + '</b></span>' +
-          '<button type="button" class="mini-btn danger" data-act="cancel" data-id="' + esc(b.id) + '">취소</button></li>';
+          '<span class="who"><b>' + esc(b.name || '예약') + '</b></span>' +
+          '<button type="button" class="mini-btn danger" data-act="cancel" data-date="' + iso + '" data-time="' + t + '">취소</button></li>';
         return;
       }
       if (isPastSlot(iso, t)) {
@@ -1061,11 +1257,9 @@
       }
     });
     html += '</ul>';
-
-    if (demoCount() > 0) {
-      html += '<button type="button" class="link-btn" data-act="clearDemo">예시 예약 지우기 (' + demoCount() + ')</button>';
-    }
-    html += '<p class="admin-note">예약 취소·휴무 변경은 이 브라우저에 바로 반영됩니다. 실제 공유 시에는 구글 캘린더와 연동됩니다.</p>';
+    html += '<p class="admin-note">' + (remoteReady()
+      ? '예약 취소·휴무·시간 변경이 구글 시트와 학생 화면에 바로 저장됩니다.'
+      : '관리 설정은 이 브라우저에 저장됩니다. 구글 시트를 연결하면 학생 화면에도 반영됩니다.') + '</p>';
     return html;
   }
 
@@ -1087,13 +1281,29 @@
     panel.innerHTML = head + '<div class="panel-body">' + body + '</div>';
   }
 
-  function updateMyCount() {
+  function aliveCount() {
     var key = nowKey();
-    var n = state.bookings.filter(function (b) {
-      return b.mine && (b.date + ' ' + b.time) >= key;
+    return mine.filter(function (m) {
+      if ((m.date + ' ' + m.time) < key) return false;
+      return state.bookings.some(function (b) { return b.date === m.date && b.time === m.time; });
     }).length;
+  }
+
+  function updateMyCount() {
+    var n = aliveCount();
     $('myCount').textContent = String(n);
     $('myCount').setAttribute('aria-label', '내 예약 ' + n + '건');
+  }
+
+  function updateNote() {
+    var el = $('guideNote');
+    if (!el) return;
+    var icon = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.2"/><path d="M8 7.2v3.6M8 5.2v.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    if (remoteReady() && remote.ok) {
+      el.innerHTML = icon + '<span><b>실시간 예약</b> — 다른 학생이 먼저 잡은 시간은 바로 마감됩니다. 예약하면 선생님께 자동으로 전달됩니다.</span>';
+    } else {
+      el.innerHTML = icon + '<span><b>예약 방법</b> — 원하시는 날짜와 시간을 선택해 주세요 · 신청 후 선생님께 카톡으로 알려 주세요.</span>';
+    }
   }
 
   function renderAll() {
@@ -1104,8 +1314,18 @@
     $('nextMonth').disabled = idx >= min + 12;
     $('todayBtn').hidden = idx === min;
     updateMyCount();
+    updateNote();
     renderMonth();
     renderPanel();
+    updateSheet();
+  }
+
+  function softRender() {
+    var typing = document.activeElement && document.activeElement.id === 'inName';
+    updateMyCount();
+    updateNote();
+    renderMonth();
+    if (!typing) renderPanel();
     updateSheet();
   }
 
@@ -1136,7 +1356,7 @@
     }
     selectedIso = iso;
     selectedTime = null;
-    lastBookingId = null;
+    lastBooking = null;
     draft = { name: '' };
     sheetOpen = isMobile();
     renderAll();
@@ -1144,7 +1364,7 @@
     if (p) p.scrollTop = 0;
   }
 
-  /* ---------------- actions ---------------- */
+  /* ---------------- booking ---------------- */
   function shiftMonth(delta) {
     var idx = monthIndex(viewY, viewM) + delta;
     var min = monthIndex(new Date().getFullYear(), new Date().getMonth());
@@ -1154,25 +1374,33 @@
     viewM = idx % 12;
     selectedIso = defaultDayFor(viewY, viewM);
     selectedTime = null;
-    lastBookingId = null;
+    lastBooking = null;
     draft = { name: '' };
     renderAll();
     var p = $('panel');
     if (p) p.scrollTop = 0;
   }
 
-  function makeId(iso, t) {
-    var base = 'SC' + iso.replace(/-/g, '').slice(2) + '-' + t.replace(':', '');
-    var id = base;
-    var n = 2;
-    while (findBooking(id)) { id = base + '-' + n; n += 1; }
-    return id;
+  function commitBooking(rec) {
+    if (!isBooked(rec.date, rec.time)) {
+      state.bookings.push({ date: rec.date, time: rec.time, name: rec.name });
+    }
+    var exists = mine.some(function (m) { return m.date === rec.date && m.time === rec.time; });
+    if (!exists) mine.push({ date: rec.date, time: rec.time, name: rec.name, at: Date.now() });
+    lastBooking = rec;
+    selectedTime = null;
+    draft = { name: '' };
+    persist();
+    renderAll();
+    var p = $('panel');
+    if (p) p.scrollTop = 0;
   }
 
   function submitBooking(e) {
     var form = e.target;
     if (!form || form.id !== 'bookForm') return;
     e.preventDefault();
+    if (submitting) return;
     var nameEl = $('inName');
     var errEl = $('formErr');
     if (!nameEl || !errEl) return;
@@ -1196,101 +1424,224 @@
       return;
     }
 
-    var b = {
-      id: makeId(iso, t),
-      date: iso,
-      time: t,
-      name: name.slice(0, 20),
-      mine: true,
-      demo: false,
-      createdAt: Date.now()
-    };
-    state.bookings.push(b);
-    persist();
-    lastBookingId = b.id;
-    selectedTime = null;
-    draft = { name: '' };
-    renderAll();
-    var p = $('panel');
-    if (p) p.scrollTop = 0;
+    var rec = { date: iso, time: t, name: name.slice(0, 20), fallback: false };
+
+    if (!remoteReady()) {
+      commitBooking(rec);
+      return;
+    }
+
+    submitting = true;
+    renderPanel();
+    apiPost({ action: 'book', date: iso, time: t, name: rec.name }).then(function (d) {
+      if (d && d.ok === true) {
+        commitBooking(rec);
+        return refreshFromServer(true);
+      }
+      if (d && d.error === 'TAKEN') {
+        selectedTime = null;
+        return refreshFromServer(true).then(function () {
+          toast('방금 다른 분이 예약했습니다. 다른 시간을 골라 주세요.');
+        });
+      }
+      throw new Error((d && d.error) || 'FAIL');
+    }).catch(function (e) {
+      var code = e && e.message ? String(e.message) : '';
+      if (code === 'CLOSED') {
+        selectedTime = null;
+        refreshFromServer(true);
+        renderPanel();
+        toast('예약할 수 없는 시간입니다. 다른 시간을 골라 주세요.');
+        return;
+      }
+      rec.fallback = true;
+      commitBooking(rec);
+      toast('실시간 연결이 어려워 이 브라우저에 저장했습니다. 선생님께 카톡으로 알려 주세요.');
+    }).then(function () {
+      submitting = false;
+      renderPanel();
+      var p = $('panel');
+      if (p) p.scrollTop = 0;
+    });
   }
 
-  function cancelBooking(id, fromAdmin) {
-    var b = findBooking(id);
-    if (!b) return;
+  function cancelBooking(iso, t, name, fromAdmin) {
+    if (!iso || !t) return;
+    var label = fmtDateLong(iso) + ' ' + t;
     var msg = fromAdmin
-      ? '이 예약을 취소할까요?\n\n' + fmtDateLong(b.date) + ' ' + b.time + ' · ' + b.name
-      : '예약을 취소할까요?\n\n' + fmtDateLong(b.date) + ' ' + b.time;
+      ? '이 예약을 취소할까요?\n\n' + label + (name ? ' · ' + name : '')
+      : '예약을 취소할까요?\n\n' + label;
     if (!window.confirm(msg)) return;
-    state.bookings = state.bookings.filter(function (x) { return x.id !== id; });
-    if (lastBookingId === id) lastBookingId = null;
-    persist();
-    renderAll();
-    renderMyList();
-    toast('예약을 취소했습니다.');
+
+    function removeLocal() {
+      state.bookings = state.bookings.filter(function (b) { return !(b.date === iso && b.time === t); });
+      mine = mine.filter(function (m) { return !(m.date === iso && m.time === t); });
+      if (lastBooking && lastBooking.date === iso && lastBooking.time === t) lastBooking = null;
+      persist();
+      renderAll();
+      renderMyList();
+      toast('예약을 취소했습니다.');
+    }
+
+    if (!remoteReady()) { removeLocal(); return; }
+
+    var payload = { action: 'cancel', date: iso, time: t };
+    if (fromAdmin) payload.key = remote.key;
+    else payload.name = name || '';
+    apiPost(payload).then(function (d) {
+      if (!d || d.ok !== true) throw new Error((d && d.error) || 'FAIL');
+      removeLocal();
+      refreshFromServer(true);
+    }).catch(function (e) {
+      toast(errText(e));
+    });
   }
 
+  /* ---------------- admin ---------------- */
   function toggleDay(iso) {
     if (!iso) return;
     if (!hoursOf(parseIso(iso).getDay()).length) return;
-    if (isClosedDay(iso)) {
-      delete state.closed[iso];
+    var closedNow = isClosedDay(iso);
+    if (!closedNow) {
+      var n = bookingsOn(iso).length;
+      if (n > 0 && !window.confirm('이 날 예약이 ' + n + '건 있습니다.\n휴무로 막으면 예약도 함께 취소됩니다. 계속할까요?')) return;
+    }
+    var okMsg = closedNow ? '휴무를 해제했습니다.' : '휴무로 막았습니다.';
+
+    function localApply() {
+      if (closedNow) delete state.closed[iso];
+      else {
+        state.closed[iso] = true;
+        state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
+      }
+      selectedTime = null;
+      lastBooking = null;
       persist();
       renderAll();
-      toast('휴무를 해제했습니다.');
-      return;
+      toast(okMsg);
     }
-    var n = bookingsOn(iso).length;
-    if (n > 0 && !window.confirm('이 날 예약이 ' + n + '건 있습니다.\n휴무로 막으면 예약도 함께 취소됩니다. 계속할까요?')) return;
-    state.closed[iso] = true;
-    state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
-    selectedTime = null;
-    lastBookingId = null;
-    persist();
-    renderAll();
-    toast('휴무로 막았습니다.');
+
+    if (!remoteReady()) { localApply(); return; }
+    adminSave('setDay', { date: iso, kind: closedNow ? 'open' : 'closed' }, okMsg).then(function (ok) {
+      if (ok) { selectedTime = null; lastBooking = null; renderAll(); }
+    });
   }
 
   function openExtraDay(iso) {
     if (!iso) return;
     if (hoursOf(parseIso(iso).getDay()).length) return;
-    state.opened[iso] = true;
-    selectedTime = null;
-    lastBookingId = null;
-    persist();
-    renderAll();
-    toast('이 날을 특별 운영으로 열었습니다.');
+    function localApply() {
+      state.opened[iso] = true;
+      selectedTime = null;
+      lastBooking = null;
+      persist();
+      renderAll();
+      toast('이 날을 특별 운영으로 열었습니다.');
+    }
+    if (!remoteReady()) { localApply(); return; }
+    adminSave('setDay', { date: iso, kind: 'open' }, '이 날을 특별 운영으로 열었습니다.').then(function (ok) {
+      if (ok) { selectedTime = null; lastBooking = null; renderAll(); }
+    });
   }
 
   function closeExtraDay(iso) {
     if (!iso || !state.opened[iso]) return;
     var n = bookingsOn(iso).length;
     if (n > 0 && !window.confirm('이 날 예약이 ' + n + '건 있습니다.\n주말 휴무로 되돌리면 예약도 함께 취소됩니다. 계속할까요?')) return;
-    delete state.opened[iso];
-    state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
-    selectedTime = null;
-    lastBookingId = null;
-    persist();
-    renderAll();
-    toast('주말 휴무로 되돌렸습니다.');
+    function localApply() {
+      delete state.opened[iso];
+      state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
+      selectedTime = null;
+      lastBooking = null;
+      persist();
+      renderAll();
+      toast('주말 휴무로 되돌렸습니다.');
+    }
+    if (!remoteReady()) { localApply(); return; }
+    adminSave('setDay', { date: iso, kind: 'closed' }, null).then(function (ok) {
+      if (ok) {
+        delete state.opened[iso];
+        renderAll();
+        toast('주말 휴무로 되돌렸습니다.');
+      }
+    });
   }
 
   function toggleSlot(iso, t) {
     if (!iso || !t || isBooked(iso, t)) return;
     var key = slotKey(iso, t);
-    if (state.blocked[key]) delete state.blocked[key];
-    else state.blocked[key] = true;
+    var wasBlocked = !!state.blocked[key];
+    function localApply() {
+      if (wasBlocked) delete state.blocked[key]; else state.blocked[key] = true;
+      selectedTime = null;
+      persist();
+      renderAll();
+    }
+    if (!remoteReady()) { localApply(); return; }
     selectedTime = null;
-    persist();
-    renderAll();
+    adminSave('setSlot', { date: iso, time: t, kind: wasBlocked ? 'free' : 'blocked' }, wasBlocked ? '시간을 열었습니다.' : '시간을 닫았습니다.').then(function (ok) {
+      if (ok) renderAll();
+    });
   }
 
-  function clearDemo() {
-    if (!window.confirm('예시로 넣어 둔 예약을 모두 지울까요?')) return;
-    state.bookings = state.bookings.filter(function (b) { return !b.demo; });
-    persist();
-    renderAll();
-    toast('예시 예약을 지웠습니다.');
+  function saveAdminKey() {
+    var el = $('adminKeyInput');
+    var v = el ? String(el.value).replace(/\s+/g, '') : '';
+    if (!v) { toast('비밀번호를 입력해 주세요.'); return; }
+    remote.key = v;
+    lsSet(KEY_STORE, v);
+    refreshFromServer(true).then(function () {
+      toast(remote.auth ? '관리자 연결이 확인되었습니다.' : '비밀번호가 맞지 않습니다. 스크립트의 ADMIN_KEY 값을 확인해 주세요.');
+    });
+  }
+
+  /* ---------------- copy to Kakao ---------------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) { /* noop */ }
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+  function showCopyBox(text) {
+    var btn = document.querySelector('#panel .btn-copy');
+    if (!btn) { toast('예약 내용을 길게 눌러 복사해 주세요.'); return; }
+    var wrap = document.createElement('div');
+    var ta = document.createElement('textarea');
+    ta.className = 'copy-box';
+    ta.value = text;
+    ta.readOnly = true;
+    wrap.appendChild(ta);
+    btn.parentNode.replaceChild(wrap, btn);
+    try { ta.focus(); ta.select(); } catch (e) { /* noop */ }
+    toast('아래 내용을 길게 눌러 복사해 주세요.');
+  }
+  function doCopy() {
+    if (!lastBooking) return;
+    var text = kakaoText(lastBooking);
+    copyText(text).then(function (ok) {
+      if (ok) toast('복사되었습니다 · 카카오톡에서 선생님께 붙여넣어 보내 주세요');
+      else showCopyBox(text);
+    });
   }
 
   /* ---------------- panel events ---------------- */
@@ -1304,7 +1655,7 @@
     if (slot) {
       if (slot.disabled) return;
       selectedTime = slot.getAttribute('data-slot');
-      lastBookingId = null;
+      lastBooking = null;
       renderPanel();
       var inp = $('inName');
       if (inp) {
@@ -1317,14 +1668,15 @@
     if (!btn) return;
     var act = btn.getAttribute('data-act');
     if (act === 'my') { closeSheet(); openMy(); }
-    else if (act === 'again') { lastBookingId = null; selectedTime = null; renderPanel(); }
+    else if (act === 'again') { lastBooking = null; selectedTime = null; renderPanel(); }
+    else if (act === 'copy') { doCopy(); }
     else if (act === 'day') { toggleDay(selectedIso); }
     else if (act === 'slot') { toggleSlot(selectedIso, btn.getAttribute('data-time')); }
-    else if (act === 'cancel') { cancelBooking(btn.getAttribute('data-id'), true); }
-    else if (act === 'clearDemo') { clearDemo(); }
+    else if (act === 'cancel') { cancelBooking(btn.getAttribute('data-date'), btn.getAttribute('data-time'), '', true); }
     else if (act === 'goto') { selectDate(btn.getAttribute('data-iso')); }
     else if (act === 'openExtra') { openExtraDay(selectedIso); }
     else if (act === 'closeExtra') { closeExtraDay(selectedIso); }
+    else if (act === 'saveKey') { saveAdminKey(); }
   }
 
   function panelInput(e) {
@@ -1335,30 +1687,31 @@
 
   /* ---------------- my bookings ---------------- */
   function renderMyList() {
-    var mine = state.bookings.filter(function (b) { return b.mine; })
-      .sort(function (a, b) {
-        var x = a.date + ' ' + a.time;
-        var y = b.date + ' ' + b.time;
-        return x < y ? -1 : x > y ? 1 : 0;
-      });
     var list = $('myList');
+    var key = nowKey();
     if (!mine.length) {
       list.innerHTML = '<div class="my-empty"><div class="e-mark" aria-hidden="true">♪</div>' +
         '<p>아직 신청한 예약이 없어요.</p>' +
         '<button type="button" class="btn-ghost" data-act="close">달력에서 예약하기</button></div>';
       return;
     }
-    var key = nowKey();
+    var sorted = mine.slice().sort(function (a, b) {
+      var x = a.date + ' ' + a.time;
+      var y = b.date + ' ' + b.time;
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
     var html = '';
-    mine.forEach(function (b) {
-      var past = (b.date + ' ' + b.time) < key;
-      html += '<div class="my-item"><div class="my-when"><b>' + esc(fmtDateLong(b.date)) + '</b>' +
-        '<span>' + esc(b.time) + ' · 50분</span></div>' +
-        '<div class="my-who"><b>' + esc(b.name) + '</b></div>' +
-        (past
-          ? '<span class="tag-demo">지난 예약</span>'
-          : '<button type="button" class="my-cancel" data-cancel="' + esc(b.id) + '">예약 취소</button>') +
-        '</div>';
+    sorted.forEach(function (m) {
+      var past = (m.date + ' ' + m.time) < key;
+      var alive = state.bookings.some(function (b) { return b.date === m.date && b.time === m.time; });
+      var tail;
+      if (past) tail = '<span class="tag-soft">지난 예약</span>';
+      else if (!alive) tail = '<span class="tag-soft">취소·변경됨</span>';
+      else tail = '<button type="button" class="my-cancel" data-mydate="' + esc(m.date) + '" data-mytime="' + esc(m.time) + '" data-myname="' + esc(m.name) + '">예약 취소</button>';
+      html += '<div class="my-item"><div class="my-when"><b>' + esc(fmtDateLong(m.date)) + '</b>' +
+        '<span>' + esc(m.time) + ' · 50분</span></div>' +
+        '<div class="my-who"><b>' + esc(m.name || '예약') + '</b></div>' +
+        tail + '</div>';
     });
     list.innerHTML = html;
   }
@@ -1382,8 +1735,11 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('[data-close]') || t.id === 'myClose') { closeMy(); return; }
-    var c = t.closest('[data-cancel]');
-    if (c) { cancelBooking(c.getAttribute('data-cancel'), false); return; }
+    var c = t.closest('[data-mydate]');
+    if (c) {
+      cancelBooking(c.getAttribute('data-mydate'), c.getAttribute('data-mytime'), c.getAttribute('data-myname') || '', false);
+      return;
+    }
     if (t.closest('[data-act="close"]')) { closeMy(); return; }
   }
 
@@ -1393,7 +1749,22 @@
     el.textContent = msg;
     el.classList.add('is-visible');
     if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { el.classList.remove('is-visible'); }, 3200);
+    toastTimer = window.setTimeout(function () { el.classList.remove('is-visible'); }, 3600);
+  }
+
+  /* ---------------- admin chrome ---------------- */
+  function applyAdminChrome() {
+    var sw = $('adminSwitch');
+    var cb = $('adminToggle');
+    if (!sw || !cb) return;
+    if (adminRequested) {
+      sw.hidden = false;
+      cb.checked = admin;
+    } else {
+      sw.hidden = true;
+      cb.checked = false;
+    }
+    document.body.classList.toggle('is-admin', admin);
   }
 
   /* ---------------- boot ---------------- */
@@ -1406,7 +1777,7 @@
       viewM = n.getMonth();
       selectedIso = defaultDayFor(viewY, viewM);
       selectedTime = null;
-      lastBookingId = null;
+      lastBooking = null;
       draft = { name: '' };
       renderAll();
     });
@@ -1414,7 +1785,7 @@
       admin = this.checked;
       document.body.classList.toggle('is-admin', admin);
       selectedTime = null;
-      lastBookingId = null;
+      lastBooking = null;
       renderAll();
       if (admin) toast('관리 모드 — 예약 현황과 시간을 관리할 수 있습니다.');
     });
@@ -1443,18 +1814,22 @@
     var now = new Date();
     viewY = now.getFullYear();
     viewM = now.getMonth();
+    adminRequested = isAdminRequested();
+    admin = adminRequested;
+    remote.key = lsGet(KEY_STORE) || '';
 
-    var parsed = normalize(loadRaw());
-    if (parsed) {
-      state = parsed;
-    } else {
-      state = seedDemo();
-      persist();
-    }
+    var parsed = normalize(lsGet(STORAGE_KEY));
+    if (parsed) state = parsed;
+    mine = normalizeMine(lsGet(MINE_KEY));
 
     selectedIso = defaultDayFor(viewY, viewM);
     bind();
+    applyAdminChrome();
     renderAll();
+
+    if (remoteReady()) {
+      refreshFromServer(true).then(function () { startPolling(); });
+    }
   }
 
   if (document.readyState === 'loading') {
