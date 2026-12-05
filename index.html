@@ -664,7 +664,7 @@
     <section class="panel" id="panel" aria-label="선택한 날짜 예약"></section>
     <div class="side-note">
       <p><b>개포동 레슨실</b><br>서울 강남구 개포로 22길 9</p>
-      <p class="side-note-small" id="sideHours">월–금 14:00–21:00 · 토·일 휴무</p>
+      <p class="side-note-small" id="sideHours">월–금 14:00~20:00 · 토·일 휴무</p>
     </div>
   </aside>
 </main>
@@ -784,8 +784,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function hoursRange(iso) {
     var slots = slotsOfIso(iso);
     if (!slots.length) return '';
-    var last = slots[slots.length - 1].split(':')[0];
-    return slots[0] + '–' + pad2(Number(last) + 1) + ':00';
+    return slots[0] + '–' + slots[slots.length - 1];
   }
   function isMobile() {
     return window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : window.innerWidth <= 900;
@@ -1465,7 +1464,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     if (isVacation(todayIso())) {
       el.innerHTML = '월–금 12:00~19:00 · 토·일 휴무';
     } else {
-      el.innerHTML = '월–금 14:00–21:00 · 토·일 휴무<br><span class="hours-next">12/28(월) 방학부터 12:00~19:00</span>';
+      el.innerHTML = '월–금 14:00~20:00 · 토·일 휴무<br><span class="hours-next">12/28(월) 방학부터 12:00~19:00</span>';
     }
   }
 
