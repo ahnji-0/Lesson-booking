@@ -13,9 +13,10 @@
 - 기본(연동 전): 학생이 신청한 예약은 그 학생의 브라우저(localStorage)에만 저장됩니다.
   예약 완료 화면의 **"예약 내용 복사해서 선생님께 카톡 보내기"** 버튼으로 받은 내용을
   카카오톡에 붙여넣어 선생님께 알립니다.
-- 구글 시트 연동 후: `index.html` 위쪽 `var GAS_WEBAPP_URL = '';` 에 Apps Script 웹 앱
-  주소(`.../exec`)를 넣으면, 예약이 구글 시트에 저장되고 다른 학생 화면에도 마감이
-  실시간(45초 주기·화면 복귀 시)으로 반영됩니다.
+- 구글 시트 연동 완료(2026-12-05): `index.html` 의 `var GAS_WEBAPP_URL` 에 Apps Script 웹 앱
+  주소(`.../exec`)가 연결되어 있습니다. 예약은 구글 시트에 저장되고 다른 학생 화면에도
+  마감이 실시간(45초 주기·화면 복귀 시)으로 반영됩니다.
+- 예약 장부(구글 시트): https://docs.google.com/spreadsheets/d/1qnQ92dUqj_vN4jnvWRt8mb506l7O1cHklWV2oQ0eob0/edit
 - 관리 모드(`?admin=1`)에서 날짜 휴무·시간 열기/닫기·주말 특별 운영·예약 취소를 할 수 있습니다.
   연동 후에는 관리 비밀번호(Apps Script의 `ADMIN_KEY`)를 한 번 입력합니다.
 
