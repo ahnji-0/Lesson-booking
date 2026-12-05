@@ -305,7 +305,31 @@
   .slot.is-taken,.slot.is-blocked,.slot.is-past{background:#F7F5EF;border-color:#EDE8DC;cursor:default;}
   .slot.is-taken b,.slot.is-blocked b,.slot.is-past b{color:#A9A395;}
   .slot.is-taken span{color:var(--danger);}
+  .slot.is-taken.is-waitable{cursor:pointer;background:#FBF6EA;border-color:#EBDCBB;}
+  .slot.is-taken.is-waitable b{color:#8A7442;}
+  .slot.is-taken.is-waitable span{color:var(--gold-deep);}
+  .slot.is-taken.is-waitable:hover{background:var(--gold-wash);border-color:var(--gold);}
+  .slot.is-selected.is-wait{background:var(--gold-wash);border-color:var(--gold-deep);}
+  .slot.is-selected.is-wait b{color:var(--ink);}
+  .slot.is-selected.is-wait span{color:var(--gold-deep);}
+  .slot-tip{margin:0 0 10px;font-size:11px;color:var(--ink-3);line-height:1.5;}
+  .slot-tip b{color:var(--gold-deep);}
   .pick-hint{margin:12px 0 0;font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.55;}
+
+  .picks{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-2);}
+  .picks-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px;}
+  .picks-head b{color:var(--ink);}
+  .picks-clear{border:0;background:none;padding:2px 0;font-size:11px;color:var(--ink-3);text-decoration:underline;cursor:pointer;}
+  .picks-clear:hover{color:var(--ink);}
+  .pick-list{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+  .pick-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 6px 5px 9px;border:1px solid var(--line-2);
+    border-radius:999px;background:#fff;font-size:11.5px;color:var(--ink-2);line-height:1.2;}
+  .pick-chip b{color:var(--ink);font-size:12px;}
+  .pick-chip .chip-date{color:var(--ink-3);}
+  .pick-chip .chip-kind{font-size:10px;font-weight:700;color:var(--gold-deep);background:var(--gold-wash);border-radius:999px;padding:2px 5px;}
+  .pick-chip.is-wait{border-color:#EBDCBB;background:#FDFAF2;}
+  .chip-x{border:0;background:none;padding:0 2px;font-size:13px;line-height:1;color:#A9A395;cursor:pointer;}
+  .chip-x:hover{color:var(--danger);}
 
   .book-form{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2);}
   .picked{display:flex;align-items:center;gap:8px;margin-bottom:11px;flex-wrap:wrap;}
@@ -338,6 +362,16 @@
   .btn-ghost:hover{border-color:var(--gold);background:var(--gold-wash);}
 
   .success{text-align:center;padding:6px 0 2px;}
+  .res-list{list-style:none;margin:10px 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;}
+  .res-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff;font-size:12.5px;}
+  .res-when{flex:1;min-width:0;color:var(--ink-2);}
+  .res-when b{color:var(--ink);}
+  .res-tag{flex:none;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--ink);color:#fff;}
+  .res-tag.is-wait{background:var(--gold-wash);color:var(--gold-deep);}
+  .res-note{flex-basis:100%;font-size:10.5px;color:var(--ink-3);}
+  .wl-names{display:block;margin-top:2px;font-size:10.5px;font-weight:400;color:var(--gold-deep);line-height:1.4;}
+  .tag-soft.wait{color:var(--gold-deep);background:var(--gold-wash);}
+  .copy-hint.danger{color:var(--danger);}
   .success-mark{
     width:46px;height:46px;border-radius:50%;background:var(--ok-wash);color:var(--ok);
     font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto 10px;
@@ -410,6 +444,7 @@
   .side-note p{margin:0;}
   .side-note b{color:var(--ink-2);font-size:11.5px;}
   .side-note-small{margin-top:4px !important;color:#A9A395;}
+  .hours-next{display:inline-block;margin-top:2px;font-size:10px;color:#7C6F5E;}
 
   /* ---------- footer ---------- */
   .foot{
@@ -629,7 +664,7 @@
     <section class="panel" id="panel" aria-label="선택한 날짜 예약"></section>
     <div class="side-note">
       <p><b>개포동 레슨실</b><br>서울 강남구 개포로 22길 9</p>
-      <p class="side-note-small">월–금 14:00–21:00 · 토·일 휴무</p>
+      <p class="side-note-small" id="sideHours">월–금 14:00–21:00 · 토·일 휴무</p>
     </div>
   </aside>
 </main>
@@ -675,26 +710,23 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   var POLL_MS = 45000;
   var BOOK_URL = typeof GAS_WEBAPP_URL === 'string' ? GAS_WEBAPP_URL.replace(/^\s+|\s+$/g, '') : '';
 
-  var OPEN_HOURS = {
-    1: [14, 15, 16, 17, 18, 19, 20],
-    2: [14, 15, 16, 17, 18, 19, 20],
-    3: [14, 15, 16, 17, 18, 19, 20],
-    4: [14, 15, 16, 17, 18, 19, 20],
-    5: [14, 15, 16, 17, 18, 19, 20]
-  };
-  var EXTRA_HOURS = [14, 15, 16, 17, 18, 19, 20];
+  /* 운영 시간 — 2026-12-28(월) 방학 시간표부터 12:00~19:00(8타임), 그 전은 14:00~20:00(7타임) */
+  var HOURS_TERM = [14, 15, 16, 17, 18, 19, 20];
+  var HOURS_VACATION = [12, 13, 14, 15, 16, 17, 18, 19];
+  var VACATION_FROM = '2026-12-28';
+  var EXTRA_HOURS = HOURS_TERM;
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var ICON_COPY = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="7.2" width="9.3" height="10.3" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M12.8 4.9A1.9 1.9 0 0 0 11 3.1H5.4A1.9 1.9 0 0 0 3.5 5v7.6c0 .9.6 1.6 1.4 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-  var state = { bookings: [], blocked: {}, closed: {}, opened: {} };
+  var state = { bookings: [], waitlist: [], blocked: {}, closed: {}, opened: {} };
   var mine = [];
   var viewY = 0;
   var viewM = 0;
   var selectedIso = null;
-  var selectedTime = null;
+  var picks = [];        // 여러 날짜·시간을 골라 한 번에 신청 [{date, time, kind:'book'|'wait'}]
+  var lastResult = null; // 마지막 신청 결과 { items: [...] }
   var admin = false;
   var adminRequested = false;
-  var lastBooking = null;
   var draft = { name: '' };
   var sheetOpen = false;
   var lastFocus = null;
@@ -736,12 +768,14 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     return (d.getMonth() + 1) + '/' + d.getDate();
   }
   function slotKey(iso, t) { return iso + '|' + t; }
-  function hoursOf(dow) { return OPEN_HOURS[dow] || []; }
+  function isVacation(iso) { return iso >= VACATION_FROM; }
+  function hoursForIso(iso) { return isVacation(iso) ? HOURS_VACATION : HOURS_TERM; }
+  function isWeekday(dow) { return dow >= 1 && dow <= 5; }
+  function hoursOf(dow) { return isWeekday(dow) ? HOURS_TERM : []; }
   function baseHoursFor(iso) {
     var dow = parseIso(iso).getDay();
-    var h = hoursOf(dow);
-    if (h.length) return h;
-    if (state.opened[iso]) return EXTRA_HOURS;
+    if (isWeekday(dow)) return hoursForIso(iso);
+    if (state.opened[iso]) return isVacation(iso) ? HOURS_VACATION : EXTRA_HOURS;
     return [];
   }
   function slotsOfIso(iso) {
@@ -794,7 +828,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var parsed;
     try { parsed = JSON.parse(raw); } catch (e) { return null; }
     if (!parsed || typeof parsed !== 'object') return null;
-    var out = { bookings: [], blocked: {}, closed: {}, opened: {} };
+    var out = { bookings: [], waitlist: [], blocked: {}, closed: {}, opened: {} };
     if (Object.prototype.toString.call(parsed.bookings) === '[object Array]') {
       parsed.bookings.forEach(function (b) {
         if (!b || typeof b.date !== 'string' || typeof b.time !== 'string') return;
@@ -808,6 +842,18 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
       });
     }
     var k;
+    if (Object.prototype.toString.call(parsed.waitlist) === '[object Array]') {
+      parsed.waitlist.forEach(function (w) {
+        if (!w || typeof w.date !== 'string' || typeof w.time !== 'string') return;
+        if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(w.date)) return;
+        if (!/^[0-9]{2}:[0-9]{2}$/.test(w.time)) return;
+        out.waitlist.push({
+          date: w.date,
+          time: w.time,
+          name: typeof w.name === 'string' ? w.name.slice(0, 20) : ''
+        });
+      });
+    }
     if (parsed.blocked && typeof parsed.blocked === 'object') {
       for (k in parsed.blocked) {
         if (Object.prototype.hasOwnProperty.call(parsed.blocked, k) && parsed.blocked[k]) out.blocked[k] = true;
@@ -839,6 +885,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
         date: m.date,
         time: m.time,
         name: typeof m.name === 'string' ? m.name.slice(0, 20) : '',
+        kind: m.kind === 'wait' ? 'wait' : 'book',
         at: Number(m.at) || 0
       });
     });
@@ -864,6 +911,33 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     return null;
   }
   function isBlockedSlot(iso, t) { return !!state.blocked[slotKey(iso, t)]; }
+  function waitlistOn(iso, t) {
+    return state.waitlist.filter(function (w) { return w.date === iso && w.time === t; });
+  }
+  function waitCount(iso, t) { return waitlistOn(iso, t).length; }
+  function picksOn(iso) {
+    return picks.filter(function (p) { return p.date === iso; });
+  }
+  function pickKind(iso, t) {
+    for (var i = 0; i < picks.length; i += 1) {
+      if (picks[i].date === iso && picks[i].time === t) return picks[i].kind;
+    }
+    return '';
+  }
+  function togglePick(iso, t) {
+    var kind = isBooked(iso, t) ? 'wait' : 'book';
+    var idx = -1;
+    for (var i = 0; i < picks.length; i += 1) {
+      if (picks[i].date === iso && picks[i].time === t) { idx = i; break; }
+    }
+    if (idx >= 0) picks.splice(idx, 1);
+    else picks.push({ date: iso, time: t, kind: kind });
+    lastResult = null;
+  }
+  function removePick(key) {
+    picks = picks.filter(function (p) { return p.date + '|' + p.time !== key; });
+    lastResult = null;
+  }
   function isClosedDay(iso) { return !!state.closed[iso]; }
   function isPastDay(iso) { return iso < todayIso(); }
   function isPastSlot(iso, t) {
@@ -876,7 +950,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function dayInfo(iso) {
     var dow = parseIso(iso).getDay();
     var base = baseHoursFor(iso);
-    var info = { kind: 'off', label: '휴무', free: 0, booked: 0, blocked: 0, total: base.length, operating: base.length > 0, extra: !hoursOf(dow).length && !!state.opened[iso] };
+    var info = { kind: 'off', label: '휴무', free: 0, booked: 0, blocked: 0, total: base.length, operating: base.length > 0, extra: !isWeekday(dow) && !!state.opened[iso], vacation: isVacation(iso) };
     if (!base.length) return info;
     if (isClosedDay(iso)) { info.label = '휴무'; return info; }
     var booked = bookingsOn(iso).length;
@@ -921,7 +995,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     guard = 0;
     while (d.getMonth() === m && guard < 45) {
       guard += 1;
-      if (hoursOf(d.getDay()).length) return isoOf(d);
+      if (isWeekday(d.getDay())) return isoOf(d);
       d = addDays(d, 1);
     }
     return isoOf(first);
@@ -967,6 +1041,13 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
         list.push({ date: b.date, time: b.time, name: typeof b.name === 'string' ? b.name.slice(0, 20) : '' });
       });
       state.bookings = list;
+      var wl = [];
+      (d.waitlist || []).forEach(function (w) {
+        if (!w || typeof w.date !== 'string' || typeof w.time !== 'string') return;
+        if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(w.date) || !/^[0-9]{2}:[0-9]{2}$/.test(w.time)) return;
+        wl.push({ date: w.date, time: w.time, name: typeof w.name === 'string' ? w.name.slice(0, 20) : '' });
+      });
+      state.waitlist = wl;
       state.blocked = toMap(d.blocked);
       state.closed = toMap(d.closed);
       state.opened = toMap(d.opened);
@@ -1001,6 +1082,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     if (m === 'TAKEN') return '방금 마감된 시간입니다.';
     if (m === 'NOTFOUND') return '이미 취소되었거나 없는 예약입니다.';
     if (m === 'INVALID') return '예약 정보가 올바르지 않습니다.';
+    if (m === 'CLOSED') return '지금은 예약을 받지 않는 시간입니다. 다른 시간을 골라 주세요.';
     return '실시간 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.';
   }
   function adminSave(action, params, okMsg) {
@@ -1092,38 +1174,85 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     return '50분 수업 · ' + info.free + '자리 남음';
   }
 
-  function kakaoText(b) {
-    return '[시창청음 레슨 예약]\n' + fmtDateLong(b.date) + ' ' + b.time + ' · 50분\n학생: ' + b.name;
+  function kakaoText(res) {
+    var items = pickSort((res && res.items) || []);
+    var lines = ['[시창청음 레슨 예약]'];
+    items.forEach(function (it) {
+      lines.push(fmtDateLong(it.date) + ' ' + it.time + ' · 50분' + (it.kind === 'wait' ? ' (대기 신청)' : ''));
+    });
+    if (items.length) lines.push('학생: ' + items[0].name);
+    return lines.join('\n');
   }
 
-  function formBody(iso, t) {
+  function pickSort(list) {
+    return list.slice().sort(function (a, b) {
+      var x = a.date + ' ' + a.time;
+      var y = b.date + ' ' + b.time;
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+  }
+
+  function pickLabel() {
+    if (!picks.length) return '신청하기';
+    if (picks.length === 1) return picks[0].kind === 'wait' ? '대기 신청하기' : '예약하기';
+    return '한 번에 신청하기 (' + picks.length + '개)';
+  }
+
+  function picksBody() {
+    if (!picks.length) return '';
+    var sorted = pickSort(picks);
+    var chips = sorted.map(function (p) {
+      var d = parseIso(p.date);
+      return '<li class="pick-chip' + (p.kind === 'wait' ? ' is-wait' : '') + '">' +
+        '<span class="chip-date">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ')</span>' +
+        '<b>' + esc(p.time) + '</b>' +
+        '<span class="chip-kind">' + (p.kind === 'wait' ? '대기' : '예약') + '</span>' +
+        '<button type="button" class="chip-x" data-unpick="' + esc(p.date + '|' + p.time) + '" aria-label="' + esc(fmtDateLong(p.date) + ' ' + p.time + ' 선택 해제') + '">×</button></li>';
+    }).join('');
     var hint = (remoteReady() && remote.ok)
-      ? '신청하면 선생님께 바로 전달됩니다 · 확정은 선생님 확인 후'
+      ? (picks.length > 1 ? '한 번만 신청하면 선택한 시간이 모두 선생님께 전달됩니다' : '신청하면 선생님께 바로 전달됩니다 · 확정은 선생님 확인 후')
       : '신청 후 선생님께 카톡으로 알려 주세요';
-    return '<form class="book-form" id="bookForm" novalidate>' +
-      '<div class="picked"><span class="picked-time">' + esc(t) + '</span>' +
-      '<span class="picked-date">' + esc(fmtDateLong(iso)) + ' · 50분</span></div>' +
+    return '<div class="picks"><div class="picks-head"><span>선택한 시간 <b>' + picks.length + '</b>개</span>' +
+      '<button type="button" class="picks-clear" data-act="clearPicks">전체 해제</button></div>' +
+      '<ul class="pick-list">' + chips + '</ul>' +
+      '<form class="book-form" id="bookForm" novalidate>' +
       '<div class="field"><label for="inName">학생 이름</label>' +
       '<input id="inName" name="name" type="text" maxlength="20" autocomplete="name" placeholder="이름을 입력해 주세요" value="' + esc(draft.name) + '"></div>' +
       '<p class="form-err" id="formErr" role="alert" hidden></p>' +
-      '<button class="btn-primary" type="submit"' + (submitting ? ' disabled' : '') + '>' + (submitting ? '보내는 중…' : '예약하기') + '</button>' +
+      '<button class="btn-primary" type="submit"' + (submitting ? ' disabled' : '') + '>' + (submitting ? '보내는 중…' : esc(pickLabel())) + '</button>' +
       '<p class="form-hint">' + esc(hint) + '</p>' +
-      '</form>';
+      '</form></div>';
   }
 
-  function successBody(b) {
-    var needCopy = !remoteReady() || b.fallback;
+  function successBody(res) {
+    var items = pickSort((res && res.items) || []);
+    if (!items.length) return '';
+    var booked = items.filter(function (i) { return i.kind !== 'wait'; });
+    var waited = items.filter(function (i) { return i.kind === 'wait'; });
+    var needCopy = !remoteReady() || items.some(function (i) { return i.fallback; });
+    var title = booked.length && waited.length
+      ? '예약과 대기 신청이 접수되었습니다'
+      : (waited.length ? '대기 신청이 접수되었습니다' : '예약이 접수되었습니다');
+    var rows = items.map(function (it) {
+      return '<li class="res-row"><span class="res-when">' + esc(fmtDateLong(it.date)) + ' <b>' + esc(it.time) + '</b></span>' +
+        '<span class="res-tag ' + (it.kind === 'wait' ? 'is-wait' : 'is-book') + '">' + (it.kind === 'wait' ? '대기' : '예약') + '</span>' +
+        (it.note ? '<span class="res-note">' + esc(it.note) + '</span>' : '') + '</li>';
+    }).join('');
+    var extraNote = '';
+    if (res.dropped) extraNote += '<p class="copy-hint">이미 마감되어 빠진 시간 ' + res.dropped + '개</p>';
+    if (res.failed) extraNote += '<p class="copy-hint danger">신청하지 못한 시간 ' + res.failed + '개 · 다시 시도해 주세요</p>';
     return '<div class="success">' +
       '<div class="success-mark" aria-hidden="true">✓</div>' +
-      '<h3>예약이 접수되었습니다</h3>' +
-      '<p class="success-when">' + esc(fmtDateLong(b.date)) + ' ' + esc(b.time) + '</p>' +
-      '<div class="success-who"><b>' + esc(b.name) + '</b></div>' +
-      '<div class="success-msg">' + esc(kakaoText(b)) + '</div>' +
+      '<h3>' + esc(title) + '</h3>' +
+      '<ul class="res-list">' + rows + '</ul>' +
+      extraNote +
+      '<div class="success-who"><b>' + esc(items[0].name) + '</b></div>' +
+      '<div class="success-msg">' + esc(kakaoText(res)) + '</div>' +
       (needCopy
         ? '<button type="button" class="btn-copy" data-act="copy" aria-label="예약 내용 복사해서 선생님께 카톡 보내기">' + ICON_COPY +
           '<span>예약 내용 복사해서<br>선생님께 카톡 보내기</span></button>' +
           '<p class="copy-hint">복사한 뒤 카카오톡에서 선생님과의 채팅방에 붙여넣어 주세요.</p>'
-        : '<p class="success-note">선생님께 예약이 전달되었습니다. 확정되면 선생님께서 알려 주십니다.</p>' +
+        : '<p class="success-note">선생님께 신청 내용이 전달되었습니다. 확정되면 선생님께서 알려 주십니다.</p>' +
           '<button type="button" class="btn-ghost" data-act="copy">' + '카톡으로 한 번 더 알리기</button>') +
       '<div class="success-actions">' +
       '<button type="button" class="btn-ghost" data-act="my">내 예약 확인</button>' +
@@ -1149,44 +1278,53 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   }
 
   function studentBody(iso, info) {
+    if (lastResult) return successBody(lastResult);
     if (!info.operating) {
-      return noticeBody('휴무일입니다', '토요일과 일요일은 레슨이 없습니다.<br>월–금요일에서 날짜를 골라 주세요.', '');
+      return noticeBody('휴무일입니다', '토요일과 일요일은 레슨이 없습니다.<br>월–금요일에서 날짜를 골라 주세요.', '') + picksBody();
     }
     if (info.kind === 'off') {
       var next = nextOpenAfter(iso);
       var extra = next ? '<button type="button" class="btn-ghost" data-act="goto" data-iso="' + next + '">다음 예약 가능일 · ' + esc(fmtDateShort(next)) + ' (' + DOW[parseIso(next).getDay()] + ')</button>' : '';
-      return noticeBody('휴무일입니다', '선생님이 이 날을 휴무로 막아 두었습니다.<br>다른 날짜를 골라 주세요.', extra);
+      return noticeBody('휴무일입니다', '선생님이 이 날을 휴무로 막아 두었습니다.<br>다른 날짜를 골라 주세요.', extra) + picksBody();
     }
     if (info.kind === 'past') {
-      return noticeBody('지난 날짜입니다', '지난 날은 예약할 수 없습니다.<br>오늘 이후 날짜에서 골라 주세요.', '');
+      return noticeBody('지난 날짜입니다', '지난 날은 예약할 수 없습니다.<br>오늘 이후 날짜에서 골라 주세요.', '') + picksBody();
     }
-    if (lastBooking && lastBooking.date === iso) return successBody(lastBooking);
 
     var slots = slotsOfIso(iso);
     var html = '<div class="slots-label"><span>시간 선택</span><span>' +
-      (info.free > 0 ? hoursRange(iso) : '예약 마감') + '</span></div><div class="slot-grid">';
+      (info.free > 0 ? hoursRange(iso) : '예약 마감') + '</span></div>' +
+      '<p class="slot-tip">여러 날짜·시간을 한꺼번에 골라도 됩니다.<br>예약된 시간을 누르면 <b>대기 신청</b>이 됩니다.</p>' +
+      '<div class="slot-grid">';
 
     slots.forEach(function (t) {
       var cls = 'slot';
       var label = '예약 가능';
       var dis = '';
-      if (isPastSlot(iso, t)) { cls += ' is-past'; label = '지난 시간'; dis = ' disabled'; }
-      else if (isBooked(iso, t)) { cls += ' is-taken'; label = '예약됨'; dis = ' disabled'; }
-      else if (isBlockedSlot(iso, t)) { cls += ' is-blocked'; label = '닫힘'; dis = ' disabled'; }
-      else if (selectedTime === t) { cls += ' is-selected'; label = '선택됨'; }
-      html += '<button type="button" class="' + cls + '" data-slot="' + t + '"' + dis + '>' +
+      var kind = 'book';
+      if (isPastSlot(iso, t)) { cls += ' is-past'; label = '지난 시간'; dis = ' disabled'; kind = ''; }
+      else if (isBlockedSlot(iso, t)) { cls += ' is-blocked'; label = '닫힘'; dis = ' disabled'; kind = ''; }
+      else if (isBooked(iso, t)) {
+        var n = waitCount(iso, t);
+        cls += ' is-taken is-waitable';
+        label = n ? '예약됨 · 대기 ' + n + '명' : '예약됨 · 대기 가능';
+        kind = 'wait';
+      }
+      var picked = kind ? pickKind(iso, t) : '';
+      if (picked) {
+        cls += ' is-selected' + (picked === 'wait' ? ' is-wait' : '');
+        label = picked === 'wait' ? '대기 선택됨' : '선택됨';
+      }
+      html += '<button type="button" class="' + cls + '" data-iso="' + esc(iso) + '" data-slot="' + t + '"' +
+        (kind ? ' aria-pressed="' + (picked ? 'true' : 'false') + '"' : '') + dis + '>' +
         '<b>' + t + '</b><span>' + label + '</span></button>';
     });
     html += '</div>';
+    html += picksBody();
 
-    if (selectedTime) {
-      var usable = !isBooked(iso, selectedTime) && !isBlockedSlot(iso, selectedTime) && !isPastSlot(iso, selectedTime);
-      if (usable) html += formBody(iso, selectedTime);
-      else html += '<p class="pick-hint">선택한 시간이 마감되었습니다. 다른 시간을 골라 주세요.</p>';
-    } else if (info.free > 0) {
-      html += '<p class="pick-hint">원하는 시간을 누르면 예약 창이 열립니다.</p>';
-    } else {
-      html += '<p class="pick-hint">이 날은 예약이 마감되었습니다.<br>다른 날짜를 골라 주세요.</p>';
+    if (!picks.length) {
+      if (info.free > 0) html += '<p class="pick-hint">원하는 시간을 누르면 아래에서 한 번에 신청할 수 있습니다.</p>';
+      else html += '<p class="pick-hint">이 날은 예약이 마감되었습니다.<br>예약된 시간을 누르면 대기를 신청할 수 있습니다.</p>';
     }
     return html;
   }
@@ -1222,16 +1360,22 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     }
 
     var bs = bookingsOn(iso);
+    var wc = state.waitlist.filter(function (w) { return w.date === iso; }).length;
     html += '<div class="admin-summary"><span>예약 <b>' + bs.length + '</b></span>' +
       '<span>가능 <b>' + info.free + '</b></span>' +
       '<span>닫힘 <b>' + info.blocked + '</b></span>' +
+      '<span>대기 <b>' + wc + '</b></span>' +
       (info.extra ? '<span>주말 특별 운영</span>' : '') + '</div>';
-
     html += '<div class="admin-actions">';
     if (info.extra) html += '<button type="button" class="btn-outline danger" data-act="closeExtra">주말 휴무로 되돌리기</button>';
     else if (info.kind === 'off') html += '<button type="button" class="btn-outline" data-act="day">휴무 해제</button>';
     else html += '<button type="button" class="btn-outline danger" data-act="day">이 날 휴무로 막기</button>';
     html += '</div>';
+    html += '<p class="admin-note">' +
+      (info.vacation
+        ? '방학 시간표 · 12:00~19:00 (8타임)'
+        : '학기 중 시간표 · 14:00~20:00 (7타임)') +
+      ' · 아래 목록에서 시간대별로 여닫을 수 있습니다.</p>';
 
     if (info.kind === 'off') {
       html += noticeBody('휴무로 막힌 날', '아래 버튼으로 다시 열면 시간을 관리할 수 있습니다.', '');
@@ -1240,10 +1384,17 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
 
     html += '<ul class="arows">';
     slotsOfIso(iso).forEach(function (t) {
+      var waiting = waitlistOn(iso, t);
+      var waitLine = waiting.length
+        ? '<span class="wl-names">대기 ' + waiting.length + '명' +
+          (waiting.some(function (w) { return !!w.name; })
+            ? ' · ' + esc(waiting.map(function (w) { return w.name || '이름 비공개'; }).join(', '))
+            : '') + '</span>'
+        : '';
       if (isBooked(iso, t)) {
         var b = bookingAt(iso, t) || { name: '' };
         html += '<li class="arow"><span class="t">' + t + '</span>' +
-          '<span class="who"><b>' + esc(b.name || '예약') + '</b></span>' +
+          '<span class="who"><b>' + esc(b.name || '예약') + '</b>' + waitLine + '</span>' +
           '<button type="button" class="mini-btn danger" data-act="cancel" data-date="' + iso + '" data-time="' + t + '">취소</button></li>';
         return;
       }
@@ -1254,7 +1405,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
           '<button type="button" class="mini-btn" data-act="slot" data-time="' + t + '">열기</button></li>';
       } else {
         html += '<li class="arow"><span class="t">' + t + '</span><span class="st free">가능</span>' +
-          '<button type="button" class="mini-btn" data-act="slot" data-time="' + t + '">닫기</button></li>';
+          '<button type="button" class="mini-btn" data-act="slot" data-time="' + t + '">닫기</button>' + waitLine + '</li>';
       }
     });
     html += '</ul>';
@@ -1286,6 +1437,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var key = nowKey();
     return mine.filter(function (m) {
       if ((m.date + ' ' + m.time) < key) return false;
+      if (m.kind === 'wait') return state.waitlist.some(function (w) { return w.date === m.date && w.time === m.time; });
       return state.bookings.some(function (b) { return b.date === m.date && b.time === m.time; });
     }).length;
   }
@@ -1307,6 +1459,16 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     }
   }
 
+  function updateHoursNote() {
+    var el = $('sideHours');
+    if (!el) return;
+    if (isVacation(todayIso())) {
+      el.innerHTML = '월–금 12:00~19:00 · 토·일 휴무';
+    } else {
+      el.innerHTML = '월–금 14:00–21:00 · 토·일 휴무<br><span class="hours-next">12/28(월) 방학부터 12:00~19:00</span>';
+    }
+  }
+
   function renderAll() {
     $('monthTitle').textContent = viewY + '년 ' + (viewM + 1) + '월';
     var idx = monthIndex(viewY, viewM);
@@ -1315,6 +1477,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     $('nextMonth').disabled = idx >= min + 12;
     $('todayBtn').hidden = idx === min;
     updateMyCount();
+    updateHoursNote();
     updateNote();
     renderMonth();
     renderPanel();
@@ -1324,6 +1487,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function softRender() {
     var typing = document.activeElement && document.activeElement.id === 'inName';
     updateMyCount();
+    updateHoursNote();
     updateNote();
     renderMonth();
     if (!typing) renderPanel();
@@ -1356,9 +1520,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
       viewM = d.getMonth();
     }
     selectedIso = iso;
-    selectedTime = null;
-    lastBooking = null;
-    draft = { name: '' };
+    lastResult = null;
     sheetOpen = isMobile();
     renderAll();
     var p = $('panel');
@@ -1374,27 +1536,65 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     viewY = Math.floor(idx / 12);
     viewM = idx % 12;
     selectedIso = defaultDayFor(viewY, viewM);
-    selectedTime = null;
-    lastBooking = null;
-    draft = { name: '' };
+    lastResult = null;
     renderAll();
     var p = $('panel');
     if (p) p.scrollTop = 0;
   }
 
-  function commitBooking(rec) {
-    if (!isBooked(rec.date, rec.time)) {
-      state.bookings.push({ date: rec.date, time: rec.time, name: rec.name });
+  function finishLocal(it) {
+    if (it.kind === 'wait') {
+      if (!state.waitlist.some(function (w) { return w.date === it.date && w.time === it.time; })) {
+        state.waitlist.push({ date: it.date, time: it.time, name: it.name });
+      }
+    } else if (!isBooked(it.date, it.time)) {
+      state.bookings.push({ date: it.date, time: it.time, name: it.name });
     }
-    var exists = mine.some(function (m) { return m.date === rec.date && m.time === rec.time; });
-    if (!exists) mine.push({ date: rec.date, time: rec.time, name: rec.name, at: Date.now() });
-    lastBooking = rec;
-    selectedTime = null;
+    var hit = null;
+    mine.forEach(function (m) { if (m.date === it.date && m.time === it.time) hit = m; });
+    if (hit) { hit.kind = it.kind; hit.name = it.name; hit.at = Date.now(); }
+    else mine.push({ date: it.date, time: it.time, name: it.name, kind: it.kind, at: Date.now() });
+  }
+
+  function finishResult(items, dropped, failed) {
+    items.forEach(finishLocal);
+    lastResult = { items: pickSort(items), dropped: dropped || 0, failed: failed || 0 };
+    var done = {};
+    items.forEach(function (it) { done[it.date + '|' + it.time] = true; });
+    picks = picks.filter(function (p) { return !done[p.date + '|' + p.time]; });
     draft = { name: '' };
     persist();
     renderAll();
     var p = $('panel');
     if (p) p.scrollTop = 0;
+  }
+
+  function postEntry(p, name) {
+    var primary = p.kind === 'wait' ? 'waitlist' : 'book';
+    var alt = p.kind === 'wait' ? 'book' : 'waitlist';
+    return apiPost({ action: primary, date: p.date, time: p.time, name: name }).then(function (d) {
+      if (d && d.ok === true) {
+        return { ok: true, item: { date: p.date, time: p.time, name: name, kind: p.kind, fallback: false } };
+      }
+      var code = (d && d.error) || 'FAIL';
+      var retry = (code === 'TAKEN' && p.kind === 'book') || (code === 'OPEN' && p.kind === 'wait');
+      if (!retry) return { ok: false, code: code };
+      return apiPost({ action: alt, date: p.date, time: p.time, name: name }).then(function (d2) {
+        if (d2 && d2.ok === true) {
+          var kind = alt === 'waitlist' ? 'wait' : 'book';
+          return {
+            ok: true,
+            item: {
+              date: p.date, time: p.time, name: name, kind: kind, fallback: false,
+              note: kind === 'wait' ? '예약이 마감되어 대기로 접수' : '빈자리가 생겨 예약으로 접수'
+            }
+          };
+        }
+        return { ok: false, code: (d2 && d2.error) || code };
+      });
+    }, function () {
+      return { ok: false, code: 'NETWORK' };
+    });
   }
 
   function submitBooking(e) {
@@ -1412,57 +1612,61 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
       if (el && el.focus) el.focus();
     }
 
-    var name = nameEl.value.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    var name = nameEl.value.replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 20);
     if (!name) { fail('학생 이름을 입력해 주세요.', nameEl); return; }
+    if (!picks.length) { fail('신청할 시간을 먼저 선택해 주세요.', null); return; }
+    draft.name = name;
 
-    var iso = selectedIso;
-    var t = selectedTime;
-    if (!iso || !t) { fail('시간을 다시 선택해 주세요.', null); return; }
-    if (isBooked(iso, t) || isBlockedSlot(iso, t) || isPastSlot(iso, t) || isClosedDay(iso)) {
-      selectedTime = null;
+    var valid = [];
+    var dropped = 0;
+    pickSort(picks).forEach(function (p) {
+      if (isPastSlot(p.date, p.time) || isBlockedSlot(p.date, p.time) || isClosedDay(p.date)) { dropped += 1; return; }
+      valid.push({ date: p.date, time: p.time, kind: isBooked(p.date, p.time) ? 'wait' : 'book' });
+    });
+    picks = valid;
+    if (!valid.length) {
       renderAll();
-      toast('방금 마감된 시간입니다. 다른 시간을 골라 주세요.');
+      toast('선택한 시간이 모두 마감되었습니다. 다른 시간을 골라 주세요.');
       return;
     }
 
-    var rec = { date: iso, time: t, name: name.slice(0, 20), fallback: false };
-
     if (!remoteReady()) {
-      commitBooking(rec);
+      var local = valid.map(function (p) {
+        return { date: p.date, time: p.time, name: name, kind: p.kind, fallback: true };
+      });
+      finishResult(local, dropped, 0);
+      toast('이 브라우저에 저장했습니다. 선생님께 카톡으로 알려 주세요.');
       return;
     }
 
     submitting = true;
     renderPanel();
-    apiPost({ action: 'book', date: iso, time: t, name: rec.name }).then(function (d) {
-      if (d && d.ok === true) {
-        commitBooking(rec);
-        return refreshFromServer(true);
-      }
-      if (d && d.error === 'TAKEN') {
-        selectedTime = null;
-        return refreshFromServer(true).then(function () {
-          toast('방금 다른 분이 예약했습니다. 다른 시간을 골라 주세요.');
+
+    var items = [];
+    var failed = 0;
+    var chain = Promise.resolve();
+    valid.forEach(function (p) {
+      chain = chain.then(function () {
+        return postEntry(p, name).then(function (res) {
+          if (res.ok) items.push(res.item);
+          else failed += 1;
         });
-      }
-      throw new Error((d && d.error) || 'FAIL');
-    }).catch(function (e) {
-      var code = e && e.message ? String(e.message) : '';
-      if (code === 'CLOSED') {
-        selectedTime = null;
-        refreshFromServer(true);
-        renderPanel();
-        toast('예약할 수 없는 시간입니다. 다른 시간을 골라 주세요.');
+      });
+    });
+
+    chain.then(function () { return refreshFromServer(true); }).then(function () {
+      submitting = false;
+      if (!items.length) {
+        renderAll();
+        toast('신청하지 못했습니다. 다른 시간을 골라 주세요.');
         return;
       }
-      rec.fallback = true;
-      commitBooking(rec);
-      toast('실시간 연결이 어려워 이 브라우저에 저장했습니다. 선생님께 카톡으로 알려 주세요.');
-    }).then(function () {
+      finishResult(items, dropped, failed);
+      toast(failed ? '일부 시간은 신청하지 못했습니다 (' + failed + '개)' : (items.some(function (i) { return i.kind === 'wait'; }) ? '대기 신청이 접수되었습니다' : '예약이 접수되었습니다'));
+    }).catch(function () {
       submitting = false;
       renderPanel();
-      var p = $('panel');
-      if (p) p.scrollTop = 0;
+      toast('실시간 연결이 어려워 신청하지 못했습니다. 잠시 후 다시 시도해 주세요.');
     });
   }
 
@@ -1477,7 +1681,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     function removeLocal() {
       state.bookings = state.bookings.filter(function (b) { return !(b.date === iso && b.time === t); });
       mine = mine.filter(function (m) { return !(m.date === iso && m.time === t); });
-      if (lastBooking && lastBooking.date === iso && lastBooking.time === t) lastBooking = null;
+      lastResult = null;
       persist();
       renderAll();
       renderMyList();
@@ -1501,7 +1705,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   /* ---------------- admin ---------------- */
   function toggleDay(iso) {
     if (!iso) return;
-    if (!hoursOf(parseIso(iso).getDay()).length) return;
+    if (!isWeekday(parseIso(iso).getDay())) return;
     var closedNow = isClosedDay(iso);
     if (!closedNow) {
       var n = bookingsOn(iso).length;
@@ -1515,8 +1719,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
         state.closed[iso] = true;
         state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
       }
-      selectedTime = null;
-      lastBooking = null;
+      lastResult = null;
       persist();
       renderAll();
       toast(okMsg);
@@ -1524,24 +1727,23 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
 
     if (!remoteReady()) { localApply(); return; }
     adminSave('setDay', { date: iso, kind: closedNow ? 'open' : 'closed' }, okMsg).then(function (ok) {
-      if (ok) { selectedTime = null; lastBooking = null; renderAll(); }
+      if (ok) { lastResult = null; renderAll(); }
     });
   }
 
   function openExtraDay(iso) {
     if (!iso) return;
-    if (hoursOf(parseIso(iso).getDay()).length) return;
+    if (isWeekday(parseIso(iso).getDay())) return;
     function localApply() {
       state.opened[iso] = true;
-      selectedTime = null;
-      lastBooking = null;
+      lastResult = null;
       persist();
       renderAll();
       toast('이 날을 특별 운영으로 열었습니다.');
     }
     if (!remoteReady()) { localApply(); return; }
     adminSave('setDay', { date: iso, kind: 'open' }, '이 날을 특별 운영으로 열었습니다.').then(function (ok) {
-      if (ok) { selectedTime = null; lastBooking = null; renderAll(); }
+      if (ok) { lastResult = null; renderAll(); }
     });
   }
 
@@ -1552,8 +1754,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     function localApply() {
       delete state.opened[iso];
       state.bookings = state.bookings.filter(function (b) { return b.date !== iso; });
-      selectedTime = null;
-      lastBooking = null;
+      lastResult = null;
       persist();
       renderAll();
       toast('주말 휴무로 되돌렸습니다.');
@@ -1574,12 +1775,12 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var wasBlocked = !!state.blocked[key];
     function localApply() {
       if (wasBlocked) delete state.blocked[key]; else state.blocked[key] = true;
-      selectedTime = null;
+      lastResult = null;
       persist();
       renderAll();
     }
     if (!remoteReady()) { localApply(); return; }
-    selectedTime = null;
+    lastResult = null;
     adminSave('setSlot', { date: iso, time: t, kind: wasBlocked ? 'free' : 'blocked' }, wasBlocked ? '시간을 열었습니다.' : '시간을 닫았습니다.').then(function (ok) {
       if (ok) renderAll();
     });
@@ -1637,8 +1838,8 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     toast('아래 내용을 길게 눌러 복사해 주세요.');
   }
   function doCopy() {
-    if (!lastBooking) return;
-    var text = kakaoText(lastBooking);
+    if (!lastResult) return;
+    var text = kakaoText(lastResult);
     copyText(text).then(function (ok) {
       if (ok) toast('복사되었습니다 · 카카오톡에서 선생님께 붙여넣어 보내 주세요');
       else showCopyBox(text);
@@ -1652,16 +1853,19 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
 
     if (t.closest('#panelClose')) { closeSheet(); return; }
 
+    var unpick = t.closest('[data-unpick]');
+    if (unpick) {
+      removePick(unpick.getAttribute('data-unpick'));
+      renderPanel();
+      return;
+    }
+
     var slot = t.closest('[data-slot]');
     if (slot) {
       if (slot.disabled) return;
-      selectedTime = slot.getAttribute('data-slot');
-      lastBooking = null;
+      var sIso = slot.getAttribute('data-iso') || selectedIso;
+      togglePick(sIso, slot.getAttribute('data-slot'));
       renderPanel();
-      var inp = $('inName');
-      if (inp) {
-        try { inp.focus({ preventScroll: true }); } catch (err) { inp.focus(); }
-      }
       return;
     }
 
@@ -1669,7 +1873,8 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     if (!btn) return;
     var act = btn.getAttribute('data-act');
     if (act === 'my') { closeSheet(); openMy(); }
-    else if (act === 'again') { lastBooking = null; selectedTime = null; renderPanel(); }
+    else if (act === 'again') { lastResult = null; picks = []; renderAll(); }
+    else if (act === 'clearPicks') { picks = []; lastResult = null; renderPanel(); }
     else if (act === 'copy') { doCopy(); }
     else if (act === 'day') { toggleDay(selectedIso); }
     else if (act === 'slot') { toggleSlot(selectedIso, btn.getAttribute('data-time')); }
@@ -1704,12 +1909,17 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var html = '';
     sorted.forEach(function (m) {
       var past = (m.date + ' ' + m.time) < key;
-      var alive = state.bookings.some(function (b) { return b.date === m.date && b.time === m.time; });
+      var isWait = m.kind === 'wait';
+      var alive = isWait
+        ? state.waitlist.some(function (w) { return w.date === m.date && w.time === m.time; })
+        : state.bookings.some(function (b) { return b.date === m.date && b.time === m.time; });
+      var tag = isWait ? '<span class="tag-soft wait">대기 신청</span>' : '';
       var tail;
       if (past) tail = '<span class="tag-soft">지난 예약</span>';
       else if (!alive) tail = '<span class="tag-soft">취소·변경됨</span>';
+      else if (isWait) tail = '<span class="tag-soft">선생님 확인 대기</span>';
       else tail = '<button type="button" class="my-cancel" data-mydate="' + esc(m.date) + '" data-mytime="' + esc(m.time) + '" data-myname="' + esc(m.name) + '">예약 취소</button>';
-      html += '<div class="my-item"><div class="my-when"><b>' + esc(fmtDateLong(m.date)) + '</b>' +
+      html += '<div class="my-item"><div class="my-when"><b>' + esc(fmtDateLong(m.date)) + '</b> ' + tag +
         '<span>' + esc(m.time) + ' · 50분</span></div>' +
         '<div class="my-who"><b>' + esc(m.name || '예약') + '</b></div>' +
         tail + '</div>';
@@ -1777,16 +1987,14 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
       viewY = n.getFullYear();
       viewM = n.getMonth();
       selectedIso = defaultDayFor(viewY, viewM);
-      selectedTime = null;
-      lastBooking = null;
+      lastResult = null;
       draft = { name: '' };
       renderAll();
     });
     $('adminToggle').addEventListener('change', function () {
       admin = this.checked;
       document.body.classList.toggle('is-admin', admin);
-      selectedTime = null;
-      lastBooking = null;
+      lastResult = null;
       renderAll();
       if (admin) toast('관리 모드 — 예약 현황과 시간을 관리할 수 있습니다.');
     });
