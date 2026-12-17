@@ -710,11 +710,14 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   var POLL_MS = 45000;
   var BOOK_URL = typeof GAS_WEBAPP_URL === 'string' ? GAS_WEBAPP_URL.replace(/^\s+|\s+$/g, '') : '';
 
-  /* 운영 시간 — 2026-12-28(월) 방학 시간표부터 11:00~17:00(7타임), 그 전은 14:00~20:00(7타임) */
+  /* 운영 시간 — 2026-12-28(월) 방학 시간표부터 11:00~17:00(7타임), 그 전은 14:00~20:00(7타임).
+     2026-12-28(월)~12-31(목)은 다른 학교 학생들을 위해 11:00~19:00(9타임)으로 연다. */
   var HOURS_TERM = [14, 15, 16, 17, 18, 19, 20];
   var HOURS_VACATION = [11, 12, 13, 14, 15, 16, 17];
+  var HOURS_VACATION_LATE = [11, 12, 13, 14, 15, 16, 17, 18, 19];
   var VACATION_FROM = '2026-12-28';
-  var EXTRA_HOURS = HOURS_TERM;
+  var LATE_FROM = '2026-12-28';
+  var LATE_TO = '2026-12-31';
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var ICON_COPY = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="7.2" width="9.3" height="10.3" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M12.8 4.9A1.9 1.9 0 0 0 11 3.1H5.4A1.9 1.9 0 0 0 3.5 5v7.6c0 .9.6 1.6 1.4 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
@@ -769,13 +772,17 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   }
   function slotKey(iso, t) { return iso + '|' + t; }
   function isVacation(iso) { return iso >= VACATION_FROM; }
-  function hoursForIso(iso) { return isVacation(iso) ? HOURS_VACATION : HOURS_TERM; }
+  function isLateHours(iso) { return iso >= LATE_FROM && iso <= LATE_TO; }
+  function hoursForIso(iso) {
+    if (isLateHours(iso)) return HOURS_VACATION_LATE;
+    return isVacation(iso) ? HOURS_VACATION : HOURS_TERM;
+  }
   function isWeekday(dow) { return dow >= 1 && dow <= 5; }
   function hoursOf(dow) { return isWeekday(dow) ? HOURS_TERM : []; }
   function baseHoursFor(iso) {
     var dow = parseIso(iso).getDay();
     if (isWeekday(dow)) return hoursForIso(iso);
-    if (state.opened[iso]) return isVacation(iso) ? HOURS_VACATION : EXTRA_HOURS;
+    if (state.opened[iso]) return hoursForIso(iso);
     return [];
   }
   function slotsOfIso(iso) {
@@ -1370,10 +1377,10 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     else if (info.kind === 'off') html += '<button type="button" class="btn-outline" data-act="day">휴무 해제</button>';
     else html += '<button type="button" class="btn-outline danger" data-act="day">이 날 휴무로 막기</button>';
     html += '</div>';
+    var nominal = hoursForIso(iso);
+    var hoursText = pad2(nominal[0]) + ':00~' + pad2(nominal[nominal.length - 1]) + ':00 (' + nominal.length + '타임)';
     html += '<p class="admin-note">' +
-      (info.vacation
-        ? '방학 시간표 · 11:00~17:00 (7타임)'
-        : '학기 중 시간표 · 14:00~20:00 (7타임)') +
+      (info.vacation ? '방학 시간표 · ' + hoursText : '학기 중 시간표 · ' + hoursText) +
       ' · 아래 목록에서 시간대별로 여닫을 수 있습니다.</p>';
 
     if (info.kind === 'off') {
@@ -1461,10 +1468,13 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function updateHoursNote() {
     var el = $('sideHours');
     if (!el) return;
-    if (isVacation(todayIso())) {
+    var today = todayIso();
+    if (isLateHours(today)) {
+      el.innerHTML = '월–금 11:00~19:00 · 토·일 휴무<br><span class="hours-next">1/1(금)부터 11:00~17:00</span>';
+    } else if (isVacation(today)) {
       el.innerHTML = '월–금 11:00~17:00 · 토·일 휴무';
     } else {
-      el.innerHTML = '월–금 14:00~20:00 · 토·일 휴무<br><span class="hours-next">12/28(월) 방학부터 11:00~17:00</span>';
+      el.innerHTML = '월–금 14:00~20:00 · 토·일 휴무<br><span class="hours-next">12/28(월)~12/31(목) 11:00~19:00 · 1/1(금)부터 11:00~17:00</span>';
     }
   }
 
