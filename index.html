@@ -711,10 +711,15 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   var BOOK_URL = typeof GAS_WEBAPP_URL === 'string' ? GAS_WEBAPP_URL.replace(/^\s+|\s+$/g, '') : '';
 
   /* 운영 시간 — 2026-12-28(월) 방학 시간표부터 11:00~17:00(7타임), 그 전은 14:00~20:00(7타임).
-     2026-12-28(월)~12-31(목)은 다른 학교 학생들을 위해 11:00~19:00(9타임)으로 연다. */
+     2026-12-28(월)~12-31(목)은 다른 학교 학생들을 위해 11:00~19:00(9타임)으로 연다.
+     날짜별 예외(CUSTOM_DATE_HOURS)가 있으면 기본 시간표보다 먼저 적용한다.
+     · 2027-01-19(화)은 16:00~20:00(5타임)만 연다. */
   var HOURS_TERM = [14, 15, 16, 17, 18, 19, 20];
   var HOURS_VACATION = [11, 12, 13, 14, 15, 16, 17];
   var HOURS_VACATION_LATE = [11, 12, 13, 14, 15, 16, 17, 18, 19];
+  var CUSTOM_DATE_HOURS = {
+    '2027-01-19': [16, 17, 18, 19, 20]
+  };
   var VACATION_FROM = '2026-12-28';
   var LATE_FROM = '2026-12-28';
   var LATE_TO = '2026-12-31';
@@ -773,7 +778,9 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function slotKey(iso, t) { return iso + '|' + t; }
   function isVacation(iso) { return iso >= VACATION_FROM; }
   function isLateHours(iso) { return iso >= LATE_FROM && iso <= LATE_TO; }
+  function isCustomHours(iso) { return Object.prototype.hasOwnProperty.call(CUSTOM_DATE_HOURS, iso); }
   function hoursForIso(iso) {
+    if (isCustomHours(iso)) return CUSTOM_DATE_HOURS[iso];
     if (isLateHours(iso)) return HOURS_VACATION_LATE;
     return isVacation(iso) ? HOURS_VACATION : HOURS_TERM;
   }
@@ -956,7 +963,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
   function dayInfo(iso) {
     var dow = parseIso(iso).getDay();
     var base = baseHoursFor(iso);
-    var info = { kind: 'off', label: '휴무', free: 0, booked: 0, blocked: 0, total: base.length, operating: base.length > 0, extra: !isWeekday(dow) && !!state.opened[iso], vacation: isVacation(iso) };
+    var info = { kind: 'off', label: '휴무', free: 0, booked: 0, blocked: 0, total: base.length, operating: base.length > 0, extra: !isWeekday(dow) && !!state.opened[iso], vacation: isVacation(iso), custom: isCustomHours(iso) };
     if (!base.length) return info;
     if (isClosedDay(iso)) { info.label = '휴무'; return info; }
     var booked = bookingsOn(iso).length;
@@ -1380,7 +1387,7 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var nominal = hoursForIso(iso);
     var hoursText = pad2(nominal[0]) + ':00~' + pad2(nominal[nominal.length - 1]) + ':00 (' + nominal.length + '타임)';
     html += '<p class="admin-note">' +
-      (info.vacation ? '방학 시간표 · ' + hoursText : '학기 중 시간표 · ' + hoursText) +
+      (info.custom ? '이 날만 지정한 시간표 · ' + hoursText : info.vacation ? '방학 시간표 · ' + hoursText : '학기 중 시간표 · ' + hoursText) +
       ' · 아래 목록에서 시간대별로 여닫을 수 있습니다.</p>';
 
     if (info.kind === 'off') {
