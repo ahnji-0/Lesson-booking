@@ -1476,12 +1476,13 @@ var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzY079AlSkPkDHNKWJ
     var el = $('sideHours');
     if (!el) return;
     var today = todayIso();
+    var jan19 = today <= '2027-01-19' ? '<br><span class="hours-next">1/19(화) 16:00~20:00</span>' : '';
     if (isLateHours(today)) {
-      el.innerHTML = '월–금 11:00~19:00 · 토·일 휴무<br><span class="hours-next">1/1(금)부터 11:00~17:00</span>';
+      el.innerHTML = '월–금 11:00~19:00 · 토·일 휴무<br><span class="hours-next">1/1(금)부터 11:00~17:00</span>' + jan19;
     } else if (isVacation(today)) {
-      el.innerHTML = '월–금 11:00~17:00 · 토·일 휴무';
+      el.innerHTML = '월–금 11:00~17:00 · 토·일 휴무' + jan19;
     } else {
-      el.innerHTML = '월–금 14:00~20:00 · 토·일 휴무<br><span class="hours-next">12/28(월)~12/31(목) 11:00~19:00 · 1/1(금)부터 11:00~17:00</span>';
+      el.innerHTML = '월–금 14:00~20:00 · 토·일 휴무<br><span class="hours-next">12/28(월)~12/31(목) 11:00~19:00 · 1/1(금)부터 11:00~17:00</span>' + jan19;
     }
   }
 
